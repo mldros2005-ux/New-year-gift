@@ -1,0 +1,607 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Happy New Year 2027 ✨</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;1,400&family=Plus+Jakarta+Sans:wght@300;400;500;600&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg-deep: #070514;
+      --bg-mid: #130b29;
+      --gold: #f5d380;
+      --rose: #ff9bb5;
+      --glass: rgba(255, 255, 255, 0.06);
+      --glass-border: rgba(255, 255, 255, 0.14);
+      --text-main: #fdf8f0;
+      --text-muted: rgba(253, 248, 240, 0.72);
+    }
+
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    html {
+      scroll-behavior: smooth;
+    }
+
+    body {
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      background: radial-gradient(circle at 50% 0%, #241345 0%, var(--bg-mid) 45%, var(--bg-deep) 100%);
+      color: var(--text-main);
+      min-height: 100vh;
+      overflow-x: hidden;
+      line-height: 1.6;
+    }
+
+    #star-canvas, #confetti-canvas {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+    }
+    #star-canvas { z-index: 0; }
+    #confetti-canvas { z-index: 50; }
+
+    .container {
+      position: relative;
+      z-index: 2;
+      max-width: 780px;
+      margin: 0 auto;
+      padding: 0 20px 80px;
+    }
+
+    /* Music Toggle Pill */
+    .music-pill {
+      position: fixed;
+      top: 18px;
+      right: 18px;
+      z-index: 40;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 9px 16px;
+      border-radius: 999px;
+      background: rgba(19, 11, 41, 0.75);
+      border: 1px solid var(--glass-border);
+      backdrop-filter: blur(12px);
+      color: var(--gold);
+      font-size: 0.82rem;
+      font-weight: 500;
+      cursor: pointer;
+      transition: transform 0.2s, border-color 0.2s, box-shadow 0.2s;
+    }
+    .music-pill:hover {
+      transform: translateY(-1px);
+      border-color: var(--gold);
+      box-shadow: 0 0 18px rgba(245, 211, 128, 0.22);
+    }
+
+    /* Hero Section */
+    .hero {
+      min-height: 92vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      padding: 60px 10px 30px;
+    }
+
+    .badge {
+      display: inline-block;
+      padding: 6px 16px;
+      border-radius: 999px;
+      background: var(--glass);
+      border: 1px solid var(--glass-border);
+      color: var(--gold);
+      font-size: 0.78rem;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      margin-bottom: 22px;
+      backdrop-filter: blur(8px);
+    }
+
+    h1 {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: clamp(2.6rem, 7vw, 4.5rem);
+      font-weight: 600;
+      line-height: 1.12;
+      margin-bottom: 18px;
+      background: linear-gradient(135deg, #fff9ec 0%, var(--gold) 55%, var(--rose) 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    .subtitle {
+      max-width: 520px;
+      color: var(--text-muted);
+      font-size: 1.05rem;
+      margin-bottom: 34px;
+    }
+
+    .cta-btn {
+      padding: 13px 28px;
+      border-radius: 999px;
+      border: 1px solid rgba(245, 211, 128, 0.45);
+      background: linear-gradient(135deg, rgba(245, 211, 128, 0.18), rgba(255, 155, 181, 0.18));
+      color: var(--text-main);
+      font-size: 0.92rem;
+      font-weight: 500;
+      text-decoration: none;
+      backdrop-filter: blur(10px);
+      cursor: pointer;
+      transition: transform 0.25s, box-shadow 0.25s;
+    }
+    .cta-btn:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 8px 28px rgba(245, 211, 128, 0.2);
+    }
+
+    /* Section Styling */
+    section {
+      margin-top: 76px;
+    }
+
+    .section-title {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: clamp(1.9rem, 4.5vw, 2.6rem);
+      text-align: center;
+      color: var(--gold);
+      margin-bottom: 10px;
+    }
+
+    .section-sub {
+      text-align: center;
+      color: var(--text-muted);
+      font-size: 0.92rem;
+      margin-bottom: 32px;
+    }
+
+    /* Flip Memory Cards */
+    .cards-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 18px;
+    }
+
+    .flip-card {
+      background: transparent;
+      height: 190px;
+      perspective: 1000px;
+      cursor: pointer;
+    }
+
+    .flip-inner {
+      position: relative;
+      width: 100%;
+      height: 100%;
+      text-align: center;
+      transition: transform 0.65s cubic-bezier(0.22, 1, 0.36, 1);
+      transform-style: preserve-3d;
+    }
+
+    .flip-card.flipped .flip-inner {
+      transform: rotateY(180deg);
+    }
+
+    .flip-front, .flip-back {
+      position: absolute;
+      inset: 0;
+      border-radius: 18px;
+      padding: 22px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      backface-visibility: hidden;
+      border: 1px solid var(--glass-border);
+      backdrop-filter: blur(12px);
+    }
+
+    .flip-front {
+      background: var(--glass);
+    }
+    .flip-front span.emoji {
+      font-size: 1.9rem;
+      margin-bottom: 10px;
+    }
+    .flip-front h3 {
+      font-size: 1rem;
+      font-weight: 500;
+      color: var(--text-main);
+    }
+    .flip-front small {
+      color: var(--text-muted);
+      font-size: 0.76rem;
+      margin-top: 6px;
+    }
+
+    .flip-back {
+      background: linear-gradient(145deg, rgba(245, 211, 128, 0.14), rgba(255, 155, 181, 0.14));
+      border-color: rgba(245, 211, 128, 0.35);
+      transform: rotateY(180deg);
+      font-size: 0.9rem;
+      color: var(--text-main);
+    }
+
+    /* Midnight Letter */
+    .letter-box {
+      background: var(--glass);
+      border: 1px solid var(--glass-border);
+      border-radius: 22px;
+      padding: 36px 28px;
+      text-align: center;
+      backdrop-filter: blur(14px);
+    }
+
+    .letter-content {
+      display: none;
+      margin-top: 24px;
+      text-align: left;
+      font-family: 'Cormorant Garamond', serif;
+      font-size: 1.28rem;
+      line-height: 1.7;
+      color: #fff6e5;
+      border-top: 1px solid var(--glass-border);
+      padding-top: 22px;
+      animation: fadeIn 0.7s ease;
+    }
+
+    .letter-content.open {
+      display: block;
+    }
+
+    .letter-content p + p {
+      margin-top: 14px;
+    }
+
+    .signature {
+      margin-top: 18px;
+      font-style: italic;
+      color: var(--gold);
+      text-align: right;
+    }
+
+    /* Coupons */
+    .coupon-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 16px;
+    }
+
+    .coupon {
+      background: var(--glass);
+      border: 1px dashed rgba(245, 211, 128, 0.4);
+      border-radius: 16px;
+      padding: 20px 18px;
+      text-align: center;
+      cursor: pointer;
+      transition: transform 0.2s, border-color 0.2s, background 0.2s;
+    }
+
+    .coupon:hover {
+      transform: translateY(-2px);
+      border-color: var(--gold);
+    }
+
+    .coupon.claimed {
+      background: rgba(245, 211, 128, 0.12);
+      border-style: solid;
+      border-color: var(--gold);
+    }
+
+    .coupon h4 {
+      color: var(--gold);
+      font-size: 1rem;
+      margin-bottom: 6px;
+    }
+
+    .coupon p {
+      font-size: 0.85rem;
+      color: var(--text-muted);
+      margin-bottom: 10px;
+    }
+
+    .coupon-status {
+      display: inline-block;
+      font-size: 0.74rem;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--rose);
+      font-weight: 600;
+    }
+
+    .coupon.claimed .coupon-status {
+      color: #a9f5c1;
+    }
+
+    footer {
+      text-align: center;
+      margin-top: 80px;
+      color: var(--text-muted);
+      font-size: 0.84rem;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(10px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+  </style>
+</head>
+<body>
+  <canvas id="star-canvas"></canvas>
+  <canvas id="confetti-canvas"></canvas>
+
+  <!-- Optional custom song: upload an MP3 named song.mp3 next to index.html and uncomment the line below -->
+  <!-- <audio id="custom-song" src="song.mp3" loop></audio> -->
+
+  <button class="music-pill" id="musicBtn" onclick="toggleMusic()">
+    <span>♪</span> <span id="musicLabel">Play Ambient</span>
+  </button>
+
+  <div class="container">
+    <!-- Hero -->
+    <header class="hero">
+      <div class="badge">December 31, 2026 &rarr; January 1, 2027</div>
+      <h1>My Favorite Part of<br />2026 Was You</h1>
+      <p class="subtitle">
+        I wanted to give you something that lasts longer than fireworks—a little corner of the internet made just for you as we step into 2027.
+      </p>
+      <a href="#memories" class="cta-btn">Open Your Gift ✨</a>
+    </header>
+
+    <!-- Flip Memories -->
+    <section id="memories">
+      <h2 class="section-title">Things I Loved About Us</h2>
+      <p class="section-sub">Tap each card to flip it open.</p>
+
+      <div class="cards-grid">
+        <div class="flip-card" onclick="this.classList.toggle('flipped')">
+          <div class="flip-inner">
+            <div class="flip-front">
+              <span class="emoji">🌙</span>
+              <h3>Late-Night Talks</h3>
+              <small>Tap to reveal</small>
+            </div>
+            <div class="flip-back">
+              How every random conversation with you somehow turns into my favorite part of the whole day.
+            </div>
+          </div>
+        </div>
+
+        <div class="flip-card" onclick="this.classList.toggle('flipped')">
+          <div class="flip-inner">
+            <div class="flip-front">
+              <span class="emoji">🎵</span>
+              <h3>Our Vibe &amp; Songs</h3>
+              <small>Tap to reveal</small>
+            </div>
+            <div class="flip-back">
+              Every soft track and reel that immediately makes me think of your smile.
+            </div>
+          </div>
+        </div>
+
+        <div class="flip-card" onclick="this.classList.toggle('flipped')">
+          <div class="flip-inner">
+            <div class="flip-front">
+              <span class="emoji">✨</span>
+              <h3>Simply Being You</h3>
+              <small>Tap to reveal</small>
+            </div>
+            <div class="flip-back">
+              The peace, warmth, and effortless chaos you bring into my life without even trying.
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Midnight Letter -->
+    <section id="letter">
+      <h2 class="section-title">Your Midnight Note</h2>
+      <p class="section-sub">A little note for the first second of 2027.</p>
+
+      <div class="letter-box">
+        <button class="cta-btn" id="openLetterBtn" onclick="openLetter()">
+          Click to Open Your 2027 Letter 💌
+        </button>
+
+        <div class="letter-content" id="letterContent">
+          <p>Hey love,</p>
+          <p>
+            Looking back at 2026, the best decision, the best laugh, and the best memories all have one thing in common—you. Thank you for making ordinary days feel special just by being in them.
+          </p>
+          <p>
+            As the clock hits midnight, I don't need a hundred resolutions. My favorite one is simple: more laughs, more songs, more late-night talks, and more memories with you in 2027.
+          </p>
+          <p>Happy New Year, my favorite person. Here's to us. ✨</p>
+          <div class="signature">— Always yours</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Claimable Coupons -->
+    <section id="coupons">
+      <h2 class="section-title">2027 Date Vouchers</h2>
+      <p class="section-sub">Tap any voucher to claim it, screenshot it, and redeem whenever you want.</p>
+
+      <div class="coupon-grid">
+        <div class="coupon" onclick="claimCoupon(this)">
+          <h4>Coffee / Treat Date</h4>
+          <p>Your pick of place, drink, and dessert—zero budget debate.</p>
+          <span class="coupon-status">Tap to claim</span>
+        </div>
+
+        <div class="coupon" onclick="claimCoupon(this)">
+          <h4>Movie / Playlist Night</h4>
+          <p>You control the screen and the queue for the entire evening.</p>
+          <span class="coupon-status">Tap to claim</span>
+        </div>
+
+        <div class="coupon" onclick="claimCoupon(this)">
+          <h4>One Free "You're Right"</h4>
+          <p>Instant victory card valid on any playful argument in 2027.</p>
+          <span class="coupon-status">Tap to claim</span>
+        </div>
+      </div>
+    </section>
+
+    <footer>
+      Made with warmth for 2027 ✨
+    </footer>
+  </div>
+
+  <script>
+    // --- Twinkling Starfield ---
+    const starCanvas = document.getElementById('star-canvas');
+    const sCtx = starCanvas.getContext('2d');
+    let stars = [];
+
+    function resizeStars() {
+      starCanvas.width = window.innerWidth;
+      starCanvas.height = window.innerHeight;
+      stars = Array.from({ length: 110 }, () => ({
+        x: Math.random() * starCanvas.width,
+        y: Math.random() * starCanvas.height,
+        r: Math.random() * 1.6 + 0.3,
+        a: Math.random(),
+        d: (Math.random() * 0.015 + 0.004) * (Math.random() > 0.5 ? 1 : -1)
+      }));
+    }
+
+    function drawStars() {
+      sCtx.clearRect(0, 0, starCanvas.width, starCanvas.height);
+      stars.forEach(st => {
+        st.a += st.d;
+        if (st.a <= 0.1 || st.a >= 1) st.d *= -1;
+        sCtx.beginPath();
+        sCtx.arc(st.x, st.y, st.r, 0, Math.PI * 2);
+        sCtx.fillStyle = `rgba(255, 244, 214, ${st.a})`;
+        sCtx.fill();
+      });
+      requestAnimationFrame(drawStars);
+    }
+
+    window.addEventListener('resize', resizeStars);
+    resizeStars();
+    drawStars();
+
+    // --- Confetti Burst ---
+    const cCanvas = document.getElementById('confetti-canvas');
+    const cCtx = cCanvas.getContext('2d');
+    let particles = [];
+
+    function resizeConfetti() {
+      cCanvas.width = window.innerWidth;
+      cCanvas.height = window.innerHeight;
+    }
+    window.addEventListener('resize', resizeConfetti);
+    resizeConfetti();
+
+    function launchConfetti() {
+      const colors = ['#f5d380', '#ff9bb5', '#ffffff', '#c8b6ff'];
+      for (let i = 0; i < 120; i++) {
+        particles.push({
+          x: cCanvas.width / 2,
+          y: cCanvas.height * 0.45,
+          vx: (Math.random() - 0.5) * 12,
+          vy: (Math.random() - 0.7) * 12 - 2,
+          size: Math.random() * 6 + 3,
+          color: colors[Math.floor(Math.random() * colors.length)],
+          life: 1
+        });
+      }
+      if (particles.length <= 120) animateConfetti();
+    }
+
+    function animateConfetti() {
+      cCtx.clearRect(0, 0, cCanvas.width, cCanvas.height);
+      particles.forEach((p, idx) => {
+        p.x += p.vx;
+        p.y += p.vy;
+        p.vy += 0.22;
+        p.life -= 0.012;
+        cCtx.globalAlpha = Math.max(p.life, 0);
+        cCtx.fillStyle = p.color;
+        cCtx.fillRect(p.x, p.y, p.size, p.size);
+        if (p.life <= 0) particles.splice(idx, 1);
+      });
+      cCtx.globalAlpha = 1;
+      if (particles.length > 0) requestAnimationFrame(animateConfetti);
+    }
+
+    // --- Open Letter ---
+    function openLetter() {
+      const content = document.getElementById('letterContent');
+      const btn = document.getElementById('openLetterBtn');
+      if (!content.classList.contains('open')) {
+        content.classList.add('open');
+        btn.textContent = 'Opened for 2027 ✨';
+        launchConfetti();
+      }
+    }
+
+    // --- Claim Coupon ---
+    function claimCoupon(el) {
+      el.classList.toggle('claimed');
+      const status = el.querySelector('.coupon-status');
+      status.textContent = el.classList.contains('claimed') ? 'Claimed ✓' : 'Tap to claim';
+    }
+
+    // --- Ambient Audio / Custom MP3 Toggle ---
+    let audioCtx, isPlaying = false, ambientInterval;
+
+    function toggleMusic() {
+      const custom = document.getElementById('custom-song');
+      const label = document.getElementById('musicLabel');
+
+      if (custom) {
+        if (custom.paused) {
+          custom.play();
+          label.textContent = 'Pause Song';
+        } else {
+          custom.pause();
+          label.textContent = 'Play Song';
+        }
+        return;
+      }
+
+      if (!isPlaying) {
+        audioCtx = audioCtx || new (window.AudioContext || window.webkitAudioContext)();
+        const notes = [261.63, 329.63, 392.00, 493.88]; // Soft Cmaj7
+        let i = 0;
+        const playChime = () => {
+          const osc = audioCtx.createOscillator();
+          const gain = audioCtx.createGain();
+          osc.type = 'sine';
+          osc.frequency.value = notes[i % notes.length];
+          gain.gain.setValueAtTime(0.001, audioCtx.currentTime);
+          gain.gain.exponentialRampToValueAtTime(0.04, audioCtx.currentTime + 0.4);
+          gain.gain.exponentialRampToValueAtTime(0.0001, audioCtx.currentTime + 2.8);
+          osc.connect(gain);
+          gain.connect(audioCtx.destination);
+          osc.start();
+          osc.stop(audioCtx.currentTime + 3);
+          i++;
+        };
+        playChime();
+        ambientInterval = setInterval(playChime, 2400);
+        isPlaying = true;
+        label.textContent = 'Pause Ambient';
+      } else {
+        clearInterval(ambientInterval);
+        isPlaying = false;
+        label.textContent = 'Play Ambient';
+      }
+    }
+  </script>
+</body>
+</html>
